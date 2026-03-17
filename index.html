@@ -1,0 +1,495 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ledgr Budget Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">L</div>
+        <div>
+          <div class="brand-title">Ledgr</div>
+          <div class="brand-sub">Budget studio</div>
+        </div>
+      </div>
+      <div class="period">
+        <label class="field">
+          <span>Month</span>
+          <input id="monthPicker" type="month" />
+        </label>
+        <label class="field">
+          <span>Summary currency</span>
+          <select id="summaryCurrency"></select>
+        </label>
+        <button id="openCategories" class="btn ghost">Manage Categories</button>
+        <button id="openBudgets" class="btn ghost">Budgets</button>
+        <button id="openSubscriptions" class="btn ghost">Subscriptions</button>
+        <button id="openBills" class="btn ghost">Bills</button>
+        <button id="openGoals" class="btn ghost">Goals</button>
+        <button id="clearData" class="btn ghost">Clear Data</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card hero">
+        <div class="hero-left">
+          <div class="hero-title">Dashboard</div>
+          <div class="hero-sub">Instant view of your cash flow and goals.</div>
+          <div id="insightText" class="insight"></div>
+        </div>
+        <div class="hero-metrics">
+          <div class="metric">
+            <div class="metric-label">Total income</div>
+            <div id="incomeTotal" class="metric-value">$0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Total expenses</div>
+            <div id="expenseTotal" class="metric-value">$0</div>
+          </div>
+          <div class="metric highlight">
+            <div class="metric-label">Remaining budget</div>
+            <div id="remainingBudget" class="metric-value">$0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Savings progress</div>
+            <div id="savingsProgress" class="metric-value">0%</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Add Entry</div>
+            <div class="card-sub">Track expenses, income, and recurring items.</div>
+          </div>
+          <div class="segmented">
+            <button type="button" data-type="expense" class="seg active">Expense</button>
+            <button type="button" data-type="income" class="seg">Income</button>
+          </div>
+        </div>
+        <form id="entryForm" class="form">
+          <label class="field">
+            <span>Amount</span>
+            <input id="amount" type="number" min="0" step="0.01" placeholder="0.00" required />
+          </label>
+          <label class="field">
+            <span>Currency</span>
+            <select id="currency" required></select>
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="category" required></select>
+          </label>
+          <label class="field">
+            <span>Subcategory</span>
+            <select id="subcategory" required></select>
+          </label>
+          <label class="field">
+            <span>Payment method</span>
+            <select id="paymentMethod" required>
+              <option>Cash</option>
+              <option>Credit Card</option>
+              <option>Debit Card</option>
+              <option>UPI</option>
+              <option>Bank Transfer</option>
+              <option>Wallet</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Date</span>
+            <input id="date" type="date" required />
+          </label>
+          <label class="field wide">
+            <span>Notes</span>
+            <input id="notes" type="text" placeholder="Add details" />
+          </label>
+          <label class="field">
+            <span>Tags</span>
+            <input id="tags" type="text" placeholder="e.g. work, travel" />
+          </label>
+          <label class="field">
+            <span>Location</span>
+            <input id="location" type="text" placeholder="City or store" />
+          </label>
+          <label class="field">
+            <span>Recurring</span>
+            <select id="recurrence">
+              <option value="none">None</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Receipt</span>
+            <input id="receipt" type="file" accept="image/*" />
+          </label>
+          <div class="receipt-preview" id="receiptPreview"></div>
+          <button class="btn primary" type="submit">Save Entry</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Budget Progress</div>
+            <div class="card-sub">Track monthly and category budgets.</div>
+          </div>
+          <div class="pill" id="budgetSummary">$0 remaining</div>
+        </div>
+        <div id="budgetList" class="budget-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Subscriptions</div>
+            <div class="card-sub">Recurring payments and renewal reminders.</div>
+          </div>
+          <div class="pill" id="subscriptionSummary">0 active</div>
+        </div>
+        <div id="subscriptionList" class="stack-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Bills</div>
+            <div class="card-sub">Upcoming due dates and reminders.</div>
+          </div>
+          <div class="pill" id="billSummary">0 upcoming</div>
+        </div>
+        <div id="billList" class="stack-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Savings Goals</div>
+            <div class="card-sub">Track progress and timelines.</div>
+          </div>
+          <div class="pill" id="goalSummary">0 goals</div>
+        </div>
+        <div id="goalList" class="stack-list"></div>
+      </section>
+
+      <section class="card wide">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Insights</div>
+            <div class="card-sub">Visual breakdown of spending and trends.</div>
+          </div>
+        </div>
+        <div class="charts">
+          <div class="chart-card">
+            <div class="chart-title">Category spending</div>
+            <canvas id="pieChart" height="220"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Monthly trend</div>
+            <canvas id="lineChart" height="220"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Category comparison</div>
+            <canvas id="barChart" height="220"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="card wide">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Entries</div>
+            <div class="card-sub">Expenses and income for the selected month.</div>
+          </div>
+          <div class="filters">
+            <select id="filterType">
+              <option value="all">All</option>
+              <option value="expense">Expenses</option>
+              <option value="income">Income</option>
+            </select>
+            <select id="filterCategory">
+              <option value="all">All categories</option>
+            </select>
+            <select id="filterCurrency">
+              <option value="all">All currencies</option>
+            </select>
+          </div>
+        </div>
+        <div class="table" id="entryTable"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <div class="modal-title" id="confirmTitle">Clear all data?</div>
+      <div class="modal-body">This permanently removes every saved entry and budget.</div>
+      <div class="modal-actions">
+        <button id="confirmCancel" class="btn ghost">Cancel</button>
+        <button id="confirmOk" class="btn danger">Clear Data</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="categoryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="categoryTitle">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div class="modal-title" id="categoryTitle">Category Management</div>
+        <button id="closeCategoriesTop" class="btn ghost modal-close" type="button">Close</button>
+      </div>
+      <div class="modal-body">Create custom categories, subcategories, colors, and icons.</div>
+      <div class="modal-grid">
+        <div class="category-panel">
+          <div id="categoryList" class="category-manager"></div>
+        </div>
+        <form id="categoryForm" class="form compact">
+          <label class="field">
+            <span>Category name</span>
+            <input id="categoryName" type="text" required />
+          </label>
+          <label class="field">
+            <span>Icon (emoji)</span>
+            <input id="categoryIcon" type="text" maxlength="2" required />
+          </label>
+          <label class="field">
+            <span>Color</span>
+            <input id="categoryColor" type="color" value="#d97706" />
+          </label>
+          <label class="field">
+            <span>Subcategories (comma separated)</span>
+            <input id="subcategoryNames" type="text" placeholder="e.g. Dining, Groceries" />
+          </label>
+          <button class="btn primary" type="submit">Add Category</button>
+        </form>
+      </div>
+      <div class="modal-actions">
+        <button id="closeCategories" class="btn ghost">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="budgetModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="budgetTitle">
+    <div class="modal-card modal-large">
+      <div class="modal-title" id="budgetTitle">Budget Planning</div>
+      <div class="modal-body">Set monthly and category budgets, plus savings goals.</div>
+      <form id="budgetForm" class="form compact">
+        <label class="field">
+          <span>Monthly budget</span>
+          <input id="monthlyBudget" type="number" min="0" step="0.01" placeholder="0.00" />
+        </label>
+        <label class="field">
+          <span>Savings goal</span>
+          <input id="savingsGoal" type="number" min="0" step="0.01" placeholder="0.00" />
+        </label>
+        <label class="field">
+          <span>Category budget</span>
+          <select id="budgetCategory"></select>
+        </label>
+        <label class="field">
+          <span>Amount</span>
+          <input id="budgetAmount" type="number" min="0" step="0.01" placeholder="0.00" />
+        </label>
+        <button class="btn primary" type="submit">Save Budgets</button>
+      </form>
+      <div class="modal-actions">
+        <button id="closeBudgets" class="btn ghost">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="subscriptionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="subscriptionTitle">
+    <div class="modal-card modal-large">
+      <div class="modal-title" id="subscriptionTitle">Subscription Tracker</div>
+      <div class="modal-body">Track renewals and detect unused subscriptions.</div>
+      <form id="subscriptionForm" class="form compact">
+        <label class="field">
+          <span>Service</span>
+          <input id="subscriptionName" type="text" placeholder="e.g. Netflix" required />
+        </label>
+        <label class="field">
+          <span>Amount</span>
+          <input id="subscriptionAmount" type="number" min="0" step="0.01" required />
+        </label>
+        <label class="field">
+          <span>Currency</span>
+          <select id="subscriptionCurrency"></select>
+        </label>
+        <label class="field">
+          <span>Renewal date</span>
+          <input id="subscriptionRenewal" type="date" required />
+        </label>
+        <label class="field">
+          <span>Billing cycle</span>
+          <select id="subscriptionCycle">
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Last used</span>
+          <input id="subscriptionLastUsed" type="date" />
+        </label>
+        <button class="btn primary" type="submit">Add Subscription</button>
+      </form>
+      <div class="modal-actions">
+        <button id="closeSubscriptions" class="btn ghost">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="billModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="billTitle">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div class="modal-title" id="billTitle">Bill Reminders</div>
+        <button id="closeBillsTop" class="btn ghost modal-close" type="button">Close</button>
+      </div>
+      <div class="modal-body">Stay ahead of due dates and payment status.</div>
+      <form id="billForm" class="form compact">
+        <label class="field">
+          <span>Bill name</span>
+          <input id="billName" type="text" placeholder="e.g. Electricity" required />
+        </label>
+        <label class="field">
+          <span>Amount</span>
+          <input id="billAmount" type="number" min="0" step="0.01" required />
+        </label>
+        <label class="field">
+          <span>Currency</span>
+          <select id="billCurrency"></select>
+        </label>
+        <label class="field">
+          <span>Due date</span>
+          <input id="billDue" type="date" required />
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <select id="billStatus">
+            <option value="upcoming">Upcoming</option>
+            <option value="paid">Paid</option>
+          </select>
+        </label>
+        <button class="btn primary" type="submit">Add Bill</button>
+      </form>
+      <div class="calendar" id="billCalendar"></div>
+      <div class="modal-actions">
+        <button id="closeBills" class="btn ghost">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="goalModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="goalTitle">
+    <div class="modal-card modal-large">
+      <div class="modal-title" id="goalTitle">Savings Goals</div>
+      <div class="modal-body">Track progress and timeline projections.</div>
+      <form id="goalForm" class="form compact">
+        <label class="field">
+          <span>Goal name</span>
+          <input id="goalName" type="text" placeholder="e.g. Travel fund" required />
+        </label>
+        <label class="field">
+          <span>Target amount</span>
+          <input id="goalTarget" type="number" min="0" step="0.01" required />
+        </label>
+        <label class="field">
+          <span>Current saved</span>
+          <input id="goalCurrent" type="number" min="0" step="0.01" required />
+        </label>
+        <label class="field">
+          <span>Target date</span>
+          <input id="goalDate" type="date" required />
+        </label>
+        <label class="field">
+          <span>Currency</span>
+          <select id="goalCurrency"></select>
+        </label>
+        <button class="btn primary" type="submit">Add Goal</button>
+      </form>
+      <div class="modal-actions">
+        <button id="closeGoals" class="btn ghost">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <div class="modal-card">
+      <div class="modal-title" id="editTitle">Edit Entry</div>
+      <form id="editForm" class="form compact">
+        <label class="field">
+          <span>Amount</span>
+          <input id="editAmount" type="number" min="0" step="0.01" required />
+        </label>
+        <label class="field">
+          <span>Currency</span>
+          <select id="editCurrency"></select>
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select id="editCategory"></select>
+        </label>
+        <label class="field">
+          <span>Subcategory</span>
+          <select id="editSubcategory"></select>
+        </label>
+        <label class="field">
+          <span>Payment method</span>
+          <input id="editPayment" type="text" />
+        </label>
+        <label class="field">
+          <span>Date</span>
+          <input id="editDate" type="date" required />
+        </label>
+        <label class="field wide">
+          <span>Notes</span>
+          <input id="editNotes" type="text" />
+        </label>
+        <label class="field">
+          <span>Tags</span>
+          <input id="editTags" type="text" />
+        </label>
+        <label class="field">
+          <span>Location</span>
+          <input id="editLocation" type="text" />
+        </label>
+        <label class="field">
+          <span>Recurring</span>
+          <select id="editRecurrence">
+            <option value="none">None</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+        </label>
+        <button class="btn primary" type="submit">Update Entry</button>
+      </form>
+      <div class="modal-actions">
+        <button id="closeEdit" class="btn ghost">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <template id="rowTemplate">
+    <div class="row">
+      <div class="row-main">
+        <div class="row-title"></div>
+        <div class="row-meta"></div>
+      </div>
+      <div class="row-amount"></div>
+      <div class="row-actions">
+        <button class="row-btn edit">Edit</button>
+        <button class="row-btn delete">Delete</button>
+      </div>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
